@@ -1333,5 +1333,27 @@ function avvio(){
 avvio();
 })();
 </script>
+<style>
+#altriSiti{max-width:760px; margin:0 auto; padding:6px 14px 80px; display:none}
+#altriSiti h3{font-size:13px; color:#9a8a80; font-weight:600; margin:0 0 8px; letter-spacing:.2px}
+#altriSiti .grid{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#altriSiti a{display:block; text-decoration:none; color:inherit; border:1px solid #41332b; border-radius:12px; padding:10px 12px; background:rgba(255,255,255,.03); font-size:13px}
+#altriSiti a:hover{border-color:#7a5a4a}
+#altriSiti a b{display:block; font-size:14px; margin-bottom:2px}
+#altriSiti a span{color:#9a8a80; font-size:12px}
+</style>
+<div id="altriSiti"><h3>Gli altri nostri siti</h3><div class="grid" id="altriGrid"></div></div>
+<script>
+(function(){
+  var qui=location.hostname.replace(/^www\./,"");
+  fetch("https://tvlog.it/siti.json",{cache:"no-cache"}).then(function(r){ if(!r.ok) throw 0; return r.json() }).then(function(d){
+    var altri=(d.siti||[]).filter(function(s){ return s.dominio!==qui });
+    if(!altri.length) return;
+    document.getElementById("altriGrid").innerHTML=altri.map(function(s){
+      return '<a href="https://'+s.dominio+'/" rel="noopener"><b>'+s.nome+'</b><span>'+s.descrizione+'</span></a>' }).join("");
+    document.getElementById("altriSiti").style.display="block";
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
