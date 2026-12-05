@@ -374,9 +374,16 @@
   <a href="https://it.openfoodfacts.org/" target="_blank" rel="noopener" style="color:#8f7680">Open Food Facts</a> (ODbL);
   le bottiglie sullo sfondo sono foto da <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener" style="color:#8f7680">Wikimedia Commons</a> (CC BY / CC BY-SA).<br>
   Segnalazioni e suggerimenti: <span class="posta"></span>
-  · <span title="Serve a capire se un dispositivo sta usando una versione vecchia">versione del 11 novembre 2026 · d</span>
+  · <span title="Serve a capire se un dispositivo sta usando una versione vecchia">versione del 5 dicembre 2026 · b</span>
 </footer>
 
+<div class="ov" id="ovInfo" style="z-index:70">
+  <div class="modal">
+    <h2 id="infoTit"></h2>
+    <div class="res" id="infoList"></div>
+    <div class="mact"><span class="sp"></span><button class="btn gh" id="infoClose">Chiudi</button></div>
+  </div>
+</div>
 <div class="ov" id="ovAdd">
   <div class="modal">
     <h2>Aggiungi un vino</h2>
@@ -759,8 +766,7 @@ function card(s){
      '<button class="btn sm" data-a="open" data-i="'+s.id+'">'+(s.open?"▴":"▾")+' Bevute'+(s.bevute.length?' '+s.bevute.length:'')+'</button>'+
      '<button class="btn sm" data-a="edit" data-i="'+s.id+'">'+(s.openDet?"▴":"▾")+' Dettagli</button>'+
      '<button class="btn sm" data-a="foto" data-i="'+s.id+'" title="Scatta o scegli la foto dell\'etichetta">📷</button>'+
-     '<a class="info" href="https://www.vivino.com/search/wines?q='+encodeURIComponent(s.producer+" "+s.name)+'" target="_blank" rel="noopener" title="Cerca su Vivino: punteggi e note">↗ Vivino</a>'+
-     '<a class="info" href="https://www.tannico.it/search?q='+encodeURIComponent(s.producer+" "+s.name)+'&options%5Bprefix%5D=last" target="_blank" rel="noopener" title="Cerca su Tannico">↗ Tannico</a>'+
+     '<button class="btn sm gh" data-a="info" data-i="'+s.id+'" title="Confronta le schede di questo vino">↗ Info</button>'+
      '</div>';
   if(s.note) h+='<div class="note">'+esc(s.note)+'</div>';
   h+='</div></div>';
@@ -775,6 +781,7 @@ var votoNuova={};   // voto scelto nel modulo bevuta, per vino
 document.addEventListener("click",function(ev){
   var b=ev.target.closest("[data-a]"); if(!b) return;
   var a=b.dataset.a, s=find(b.dataset.i); if(!s) return;
+  if(a==="info"){ apriInfoVino(s); return }
   if(a==="open"){ s.open=!s.open; render(); return }
   if(a==="edit"){ s.openDet=!s.openDet; render(); return }
   if(a==="del"){ removeShow(s); return }
@@ -1064,6 +1071,23 @@ document.getElementById("bScan").onclick=function(){
     },400);
   }).catch(function(){ toast("Fotocamera non disponibile") });
 };
+
+/* ↗ Info: le schede del vino, con il nome del sito; non serve cercare nulla prima */
+function apriInfoVino(s){
+  var q=encodeURIComponent(s.producer+" "+s.name);
+  document.getElementById("infoTit").textContent="Schede del vino";
+  var sopra='<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start">'+
+    '<div style="flex:1 1 220px; min-width:0"><div style="font-weight:600; font-size:15px">'+esc(s.name)+(s.vintage?' <span class="yr">'+esc(s.vintage)+'</span>':'')+'</div>'+
+    '<div class="s" style="color:var(--dim); font-size:12.5px; margin-top:2px">'+esc(s.producer||"")+(s.denom?' · '+esc(s.denom):'')+'</div></div>'+
+    '<div style="display:flex; flex-direction:column; gap:6px; flex:0 1 230px; min-width:180px">'+
+      '<a class="btn sm" href="https://www.vivino.com/search/wines?q='+q+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none; text-align:left">Vivino: punteggi e note</a>'+
+      '<a class="btn sm" href="https://www.tannico.it/search?q='+q+'&options%5Bprefix%5D=last" target="_blank" rel="noopener noreferrer" style="text-decoration:none; text-align:left">Tannico: prezzi e disponibilità</a>'+
+    '</div></div>';
+  document.getElementById("infoList").innerHTML=sopra;
+  document.getElementById("ovInfo").classList.add("on");
+}
+document.getElementById("infoClose").onclick=function(){ document.getElementById("ovInfo").classList.remove("on") };
+document.getElementById("ovInfo").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("on") });
 
 function addShow(o){
   var dup=db.shows.filter(function(s){ return s.producer.toLowerCase()===o.producer.toLowerCase() && s.name.toLowerCase()===o.name.toLowerCase() && (s.vintage||"")===(o.vintage||"") })[0];
